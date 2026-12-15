@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Расписание — Check Check</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://*.firebasedatabase.app https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#6a0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--r1:#6a0f17;--r2:#a31f2b;--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.24)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(160deg,var(--r1),var(--r2)) fixed;color:#fff;font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(120deg,rgba(255,255,255,.045) 0 38px,transparent 38px 90px);pointer-events:none}
+#app{position:relative;max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.pill{display:flex;align-items:center;gap:9px;background:#0b0b0b;border-radius:999px;padding:8px 18px 8px 12px;font-weight:800;font-size:17px}
+.pill img{height:28px;display:block}
+.pill2{border:0;color:#fff;background:rgba(255,255,255,.18);border-radius:999px;padding:11px 15px;font:inherit;font-weight:600;font-size:14px}
+.sp{flex:1}
+.h{font-family:Oswald,Impact,"Arial Narrow",sans-serif;font-weight:700;text-transform:uppercase;font-style:italic;line-height:1}
+h1.h{font-size:46px;margin:4px 0 6px}
+h2.h{font-size:28px;margin:0 0 6px}
+.sub{opacity:.88;margin-bottom:14px}
+.btn{font:inherit;font-weight:700;color:#fff;border:0;border-radius:14px;padding:13px 14px;background:rgba(255,255,255,.18);min-height:48px;cursor:pointer}
+.btn.w{background:#fff;color:#7a1219}
+.btn.k{background:#0b0b0b}
+.btn.d{background:rgba(0,0,0,.32)}
+.btn.big{width:100%;font-size:20px;min-height:58px;margin-bottom:10px}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:14px}
+.row{display:flex;gap:8px;margin-bottom:12px}.row .btn{flex:1}
+.inp{font:inherit;width:100%;color:#fff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:48px;margin-top:8px}
+.inp::placeholder{color:rgba(255,255,255,.55)}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:11px;border-radius:999px}
+.seg button.on{background:#fff;color:#7a1219}
+.day{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:#fff;border-radius:16px;padding:11px 14px;margin-bottom:8px;font:inherit;cursor:pointer}
+.day .n{font-size:34px;min-width:46px;text-align:center}
+.day .m{flex:1}.day .m b{display:block;font-size:17px}.day .m span{display:block;opacity:.8;font-size:13px}
+.day .m span.t{opacity:1;font-weight:700}
+.day .st{font-weight:700;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.28);font-size:14px;white-space:nowrap}
+.day.on{background:#fff;color:#5a0d14}.day.on .st{background:#7a1219;color:#fff}
+.day.today{border:2px solid #fff}
+.day.off{opacity:.45;cursor:default;background:rgba(0,0,0,.25)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.card.off{opacity:.55}
+.ch{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}.ch .n{font-size:30px}.ch span{opacity:.85}
+.tag{display:inline-block;background:#0b0b0b;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;opacity:1!important}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:8px 0 6px}
+.pc{display:inline-block;font:inherit;font-size:14px;font-weight:600;color:#fff;border:1px solid var(--line);background:rgba(255,255,255,.14);border-radius:999px;padding:8px 13px;margin:0 6px 6px 0}
+.pc.a{background:#0b0b0b;border-color:#fff}
+.mut{opacity:.7}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(492px,calc(100% - 28px));display:flex;background:#0b0b0b;border-radius:999px;padding:5px;z-index:5}
+.tabs button{flex:1;border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:13px 4px;border-radius:999px}
+.tabs button.on{background:#fff;color:#7a1219}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#18060a;border-top:1px solid var(--line);border-radius:22px 22px 0 0;width:min(520px,100%);max-height:90%;overflow:auto;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.err{background:#b91c1c;border-radius:10px;padding:9px 12px;margin:10px 0;font-weight:600}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);margin-bottom:12px}
+.tb{border-collapse:collapse;font-size:12px}
+.tb th,.tb td{border:1px solid rgba(255,255,255,.14);padding:6px 4px;text-align:center;min-width:46px;white-space:nowrap}
+.tb th small{display:block;opacity:.7;font-weight:500}
+.tb .fc{position:sticky;left:0;background:#2a0a0f;text-align:left;min-width:96px;max-width:120px;overflow:hidden;text-overflow:ellipsis;z-index:1;padding:6px 8px;font-size:13px}
+.tb td.a{background:rgba(255,255,255,.85);color:#5a0d14;font-weight:700}
+.tb td.g{background:#000;color:#fff;font-weight:700}
+.tb td.off,.tb th.off{background:rgba(255,255,255,.07);opacity:.5}
+.tb tfoot td{font-weight:700;background:rgba(0,0,0,.35)}
+.prow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow .nm{flex:1;font-weight:700}.prow small{display:block;opacity:.7;font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+/* ===== НАСТРОЙКА (можно заполнить заранее, чтобы сотрудники ничего не вводили) ===== */
+var DEFAULT_URL='https://ccdealers-7d55f-default-rtdb.europe-west1.firebasedatabase.app',DEFAULT_KEY='AIzaSyAOcgrE63AqHPaIpodpAULbchxektO_Lxs',ADMIN_EMAIL='admin@checkcheck.app';
+var LOGO='data:image/png;base64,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';
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var WD=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+var WDS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+var TIMES=['22:00','23:00','00:00','01:00','02:00','03:00','04:00','06:00'];
+function z(n){return ('0'+n).slice(-2);}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function lj(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function rnd(n){var s='',c='abcdefghijklmnopqrstuvwxyz0123456789',i;try{var a=new Uint8Array(n);crypto.getRandomValues(a);for(i=0;i<n;i++)s+=c[a[i]%36];}catch(e){for(i=0;i<n;i++)s+=c[Math.floor(Math.random()*36)];}return s;}
+
+/* Telegram Mini App */
+var tg=window.Telegram&&window.Telegram.WebApp,tgName='';
+if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#6a0f17');tg.setBackgroundColor('#6a0f17');}catch(e){}}
+try{var tu=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;if(tu)tgName=((tu.first_name||'')+' '+(tu.last_name||'')).trim();}catch(e){}
+
+var cfg=lj('sched-cfg'),auth=lj('sched-auth'),me=null,admin=false,F={},outbox={},online=false,tab='my',asub='tbl',sheet=null,es=null,busy=false,tm=null,st=null,tok=null,tokExp=0;
+var lm='login',lerr='',pickId=null,note='',wait=false;
+if(!cfg&&DEFAULT_URL)cfg={url:DEFAULT_URL,key:DEFAULT_KEY,admin:ADMIN_EMAIL};
+if(cfg&&!cfg.admin)cfg.admin=ADMIN_EMAIL;
+if(auth&&auth.uid&&(auth.admin||auth.name)){me={id:auth.uid,name:auth.admin?'Администратор':auth.name,admin:!!auth.admin};admin=!!auth.admin;tab=admin?'adm':'my';}
+function ready(){return !!(cfg&&cfg.url&&cfg.key);}
+
+/* dates */
+function days(){var out=[],d=new Date();d.setHours(12,0,0,0);var m=d.getMonth();while(d.getMonth()===m){out.push(new Date(d));d.setDate(d.getDate()+1);}return out;}
+function key(d){return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
+function parseKey(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10),12);}
+function fmtT(v){return v==='end'?'до конца':'до '+v;}
+function idOf(n){return n.trim().replace(/\s+/g,' ').toLowerCase();}
+function info(k){return {off:!!F['days/'+k+'/off'],tour:F['days/'+k+'/tour']||''};}
+
+/* firebase auth (REST) */
+var AUTH_ERR={EMAIL_EXISTS:'Этот аккаунт уже существует',INVALID_LOGIN_CREDENTIALS:'Неверный пароль',INVALID_PASSWORD:'Неверный пароль',EMAIL_NOT_FOUND:'Аккаунт не найден',WEAK_PASSWORD:'Пароль слишком простой (минимум 6 символов)',TOO_MANY_ATTEMPTS_TRY_LATER:'Слишком много попыток, подождите несколько минут',OPERATION_NOT_ALLOWED:'В Firebase не включён вход по email и паролю',INVALID_API_KEY:'Неверный API-ключ Firebase',BADCODE:'Неверный код приглашения',NOTADMIN:'Это не аккаунт администратора',USER_DISABLED:'Аккаунт отключён'};
+function msg(e){var m=(e&&e.message)||'';m=m.split(' ')[0].split(':')[0];return AUTH_ERR[m]||'Не удалось выполнить. Проверьте связь и настройки.';}
+function postJ(url,body,form){return fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||'ERR');return j;});});}
+function gotTok(j,uid){tok=j.idToken||j.id_token;tokExp=Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000;auth=auth||{};auth.refresh=j.refreshToken||j.refresh_token;auth.uid=uid||j.localId||j.user_id;auth.email=j.email||auth.email;sj('sched-auth',auth);return j;}
+function authCall(kind,email,pw){return postJ('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+encodeURIComponent(cfg.key),{email:email,password:pw,returnSecureToken:true}).then(function(j){auth={};return gotTok(j);});}
+function getTok(){
+  if(tok&&Date.now()<tokExp-60000)return Promise.resolve(tok);
+  if(!auth||!auth.refresh)return Promise.reject(new Error('NOAUTH'));
+  return postJ('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(cfg.key),'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refresh),true).then(function(j){gotTok(j);return tok;});
+}
+function logout(m){auth=null;tok=null;me=null;admin=false;F={};outbox={};sj('sched-auth',null);sheet=null;lm='login';lerr=m||'';if(es){es.close();es=null;}render();pull();}
+
+/* database */
+function dbu(p,t){return cfg.url+'/schedule'+(p?'/'+p:'')+'.json'+(t?'?auth='+encodeURIComponent(t):'');}
+function dbf(method,p,body){return getTok().then(function(t){return fetch(dbu(p,t),{method:method,body:JSON.stringify(body)});});}
+function flatten(d){
+  var f={},k,a,b;d=d||{};
+  for(k in (d.staffpub||{})){var s=d.staffpub[k];if(s&&s.n){f['staff/'+k]=s.n;f['mail/'+k]=s.e;}}
+  ['avail','assign','days'].forEach(function(t){for(a in (d[t]||{}))for(b in d[t][a])f[t+'/'+a+'/'+b]=d[t][a][b];});
+  if(d.config&&d.config.invite)f['config/invite']=d.config.invite;
+  return f;
+}
+function staff(){var a=[],k;for(k in F)if(k.indexOf('staff/')===0)a.push({id:k.slice(6),name:String(F[k])});a.sort(function(x,y){return x.name.localeCompare(y.name,'ru');});return a;}
+function nameOf(id){return F['staff/'+id]||id;}
+function setVal(path,v,skip){
+  if(v===null)delete F[path];else F[path]=v;
+  outbox[path]=v;flush();
+  if(!skip)render();
+}
+function flash(m){note=m;render();setTimeout(function(){note='';draw();},4000);}
+function flush(){
+  var keys=Object.keys(outbox);if(!ready()||!auth||busy||!keys.length)return;
+  var snap={};keys.forEach(function(k){snap[k]=outbox[k];});busy=true;
+  dbf('PATCH','',snap).then(function(r){
+    if(r.status===401||r.status===403){outbox={};flash('Нет прав на это действие');pull();return;}
+    if(!r.ok)throw 0;
+    online=true;keys.forEach(function(k){if(outbox[k]===snap[k])delete outbox[k];});
+  }).catch(function(){online=false;clearTimeout(tm);tm=setTimeout(flush,3000);}).then(function(){busy=false;if(online&&Object.keys(outbox).length)flush();draw();});
+}
+function pull(){
+  if(!ready())return;
+  if(!auth){
+    fetch(dbu('staffpub')).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){online=true;F=flatten({staffpub:d});draw();}).catch(function(){online=false;draw();});
+    return;
+  }
+  getTok().then(function(t){return fetch(dbu('',t));}).then(function(r){
+    if(r.status===401||r.status===403){logout('Доступ закрыт. Войдите снова или обратитесь к администратору.');return false;}
+    if(!r.ok)throw 0;return r.json();
+  }).then(function(d){
+    if(d===false)return;
+    online=true;F=flatten(d);
+    for(var k in outbox){if(outbox[k]===null)delete F[k];else F[k]=outbox[k];}
+    draw();
+  }).catch(function(e){
+    if(e&&/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|NOAUTH/.test(e.message||''))logout('Сессия закончилась. Войдите снова.');
+    else{online=false;draw();}
+  });
+}
+function sched(){clearTimeout(st);st=setTimeout(pull,200);}
+function connect(){
+  if(es){es.close();es=null;}
+  online=false;if(!ready()||!auth)return;
+  getTok().then(function(t){
+    try{es=new EventSource(dbu('',t));}catch(e){return;}
+    es.onopen=function(){online=true;draw();};
+    es.addEventListener('put',sched);es.addEventListener('patch',sched);
+    es.onerror=function(){if(es){es.close();es=null;}online=false;draw();setTimeout(connect,8000);};
+  }).catch(function(){});
+}
+
+/* views */
+function statusIco(){return !ready()?'\u26AA':(online?'\uD83D\uDFE2':'\uD83D\uDD34');}
+function header(){return '<div class="top"><div class="pill"><img src="'+LOGO+'" alt=""><span>Check Check</span></div><span class="sp"></span><button class="pill2" data-act="settings">'+statusIco()+' \u2699</button></div>'+(note?'<div class="err">'+esc(note)+'</div>':'');}
+function viewLogin(){
+  var s=staff(),h='<h1 class="h">'+(lm==='reg'?'Регистрация':'Вход')+'</h1>';
+  h+='<div class="seg"><button data-act="lmlogin" class="'+(lm==='login'?'on':'')+'">Вход</button><button data-act="lmreg" class="'+(lm==='reg'?'on':'')+'">Регистрация</button></div>';
+  if(lm==='reg'){
+    h+='<div class="sub">Впишите имя, придумайте пароль (минимум 6 символов) и введите код приглашения, который выдал администратор.</div><input id="nm" class="inp" maxlength="30" placeholder="Имя (например, Иван К.)" value="'+esc(tgName)+'"><input id="p1" class="inp" type="password" autocomplete="new-password" placeholder="Пароль"><input id="p2" class="inp" type="password" autocomplete="new-password" placeholder="Повторите пароль"><input id="ic" class="inp" autocomplete="off" placeholder="Код приглашения">'+(lerr?'<div class="err">'+esc(lerr)+'</div>':'')+'<button class="btn w" style="width:100%;margin-top:12px" data-act="register">'+(wait?'Подождите\u2026':'Зарегистрироваться')+'</button>';
+  }else{
+    h+=(s.length?'<div class="sub">Выберите себя в списке и введите пароль.</div><div>'+s.map(function(p){return '<button class="pc'+(pickId===p.id?' a':'')+'" data-pick="'+esc(p.id)+'">'+esc(p.name)+'</button>';}).join('')+'</div><input id="pw" class="inp" type="password" autocomplete="current-password" placeholder="Пароль">':'<div class="sub">Пока никто не зарегистрирован. Откройте вкладку «Регистрация».</div>')+(lerr?'<div class="err">'+esc(lerr)+'</div>':'')+(s.length?'<button class="btn w" style="width:100%;margin-top:12px" data-act="login">'+(wait?'Подождите\u2026':'Войти')+'</button>':'');
+  }
+  return h+'<button class="btn d" style="width:100%;margin-top:18px" data-act="admlogin">Вход для администратора</button>';
+}
+function viewMy(){
+  var ds=days(),h='<h1 class="h">'+esc(me.name)+'</h1><div class="sub">Нажмите на день и укажите, до какого времени можете работать. Период: '+ds[0].getDate()+'\u2013'+ds[ds.length-1].getDate()+' '+MON[ds[0].getMonth()]+'.</div>';
+  h+='<div class="row"><button class="btn w" data-act="allend">Все дни \u2014 до конца</button><button class="btn d" data-act="clearall">Очистить</button></div>';
+  ds.forEach(function(d,i){
+    var k=key(d),v=F['avail/'+k+'/'+me.id],n=info(k);
+    var m='<b>'+WD[d.getDay()]+'</b><span>'+MON[d.getMonth()]+(i===0?' \u00b7 сегодня':'')+'</span>'+(n.tour?'<span class="t">\uD83C\uDFC6 '+esc(n.tour)+'</span>':'');
+    if(n.off)h+='<div class="day off'+(i===0?' today':'')+'"><span class="n h">'+d.getDate()+'</span><span class="m">'+m+'</span><span class="st">выходной</span></div>';
+    else h+='<button class="day'+(v?' on':'')+(i===0?' today':'')+'" data-day="'+k+'"><span class="n h">'+d.getDate()+'</span><span class="m">'+m+'</span><span class="st">'+(v?fmtT(v):'не отмечено')+'</span></button>';
+  });
+  return h;
+}
+function viewAll(){
+  var ds=days(),s=staff();
+  var h='<h1 class="h">Расписание</h1><div class="sub">'+(admin?'Нажмите на сотрудника, чтобы поставить в смену или снять.':'Кто поставлен в смену и кто может выйти.')+'</div>';
+  ds.forEach(function(d,i){
+    var k=key(d),n=info(k),av=[],as=[];
+    s.forEach(function(p){var a=F['avail/'+k+'/'+p.id],g=F['assign/'+k+'/'+p.id];if(g)as.push({p:p,a:a});else if(a)av.push({p:p,a:a});});
+    function chip(x,on){
+      var t=esc(x.p.name)+(x.a?' \u00b7 '+fmtT(x.a):'');
+      return admin?'<button class="pc'+(on?' a':'')+'" data-assign="'+k+'|'+esc(x.p.id)+'">'+(on?'\u2713 ':'')+t+'</button>':'<span class="pc'+(on?' a':'')+'">'+(on?'\u2713 ':'')+t+'</span>';
+    }
+    h+='<div class="card'+(n.off?' off':'')+'"><div class="ch"><span class="n h">'+d.getDate()+'</span><b>'+WDS[d.getDay()]+'</b><span>'+MON[d.getMonth()]+(i===0?' \u00b7 сегодня':'')+'</span>'+(n.off?'<span class="tag">выходной</span>':'')+(n.tour?'<span class="tag">\uD83C\uDFC6 '+esc(n.tour)+'</span>':'')+'</div>';
+    if(!n.off){
+      h+=(as.length?'<div class="lbl">Работают</div>'+as.map(function(x){return chip(x,true);}).join(''):'')+
+       (av.length?'<div class="lbl">Могут выйти</div>'+av.map(function(x){return chip(x,false);}).join(''):'')+
+       (!as.length&&!av.length?'<div class="mut">Пока никто не отметился</div>':'');
+    }
+    h+='</div>';
+  });
+  return h;
+}
+function tableView(){
+  var ds=days(),s=staff(),tours=[];
+  var h='<div class="sub">Нажмите на ячейку, чтобы поставить в смену (чёрная) или снять. \u221E \u2014 может до конца. Белая ячейка \u2014 сотрудник записался.</div><div class="tw"><table class="tb"><thead><tr><th class="fc"></th>';
+  ds.forEach(function(d){var n=info(key(d));if(n.tour)tours.push({d:d,t:n.tour});h+='<th class="'+(n.off?'off':'')+'">'+d.getDate()+'<small>'+WDS[d.getDay()]+'</small>'+(n.tour?'<small>\uD83C\uDFC6</small>':'')+'</th>';});
+  h+='</tr></thead><tbody>';
+  s.forEach(function(p){
+    h+='<tr><th class="fc">'+esc(p.name)+'</th>';
+    ds.forEach(function(d){var k=key(d),a=F['avail/'+k+'/'+p.id],g=F['assign/'+k+'/'+p.id],off=info(k).off;h+='<td class="'+(g?'g ':'')+(a?'a ':'')+(off?'off':'')+'" data-assign="'+k+'|'+esc(p.id)+'">'+(g?'\u2713':'')+(a?(a==='end'?'\u221E':a):'')+'</td>';});
+    h+='</tr>';
+  });
+  if(!s.length)h+='<tr><td colspan="'+(ds.length+1)+'">Пока нет сотрудников</td></tr>';
+  h+='</tbody><tfoot><tr><td class="fc">Записались</td>'+ds.map(function(d){var k=key(d),c=0;s.forEach(function(p){if(F['avail/'+k+'/'+p.id]||F['assign/'+k+'/'+p.id])c++;});return '<td>'+c+'</td>';}).join('')+'</tr><tr><td class="fc">В смене</td>'+ds.map(function(d){var k=key(d),c=0;s.forEach(function(p){if(F['assign/'+k+'/'+p.id])c++;});return '<td>'+c+'</td>';}).join('')+'</tr></tfoot></table></div>';
+  if(tours.length)h+='<div class="lbl">Турниры</div>'+tours.map(function(x){return '<div>\uD83C\uDFC6 <b>'+x.d.getDate()+' '+MON[x.d.getMonth()]+'</b> \u2014 '+esc(x.t)+'</div>';}).join('');
+  return h;
+}
+function daysView(){
+  var ds=days(),h='<div class="sub">Нажмите на день, чтобы указать выходной или рабочий и добавить турнир.</div>';
+  ds.forEach(function(d){
+    var k=key(d),n=info(k);
+    h+='<button class="day'+(n.off?' off':'')+'" style="opacity:1" data-dayadm="'+k+'"><span class="n h">'+d.getDate()+'</span><span class="m"><b>'+WD[d.getDay()]+'</b><span>'+MON[d.getMonth()]+'</span>'+(n.tour?'<span class="t">\uD83C\uDFC6 '+esc(n.tour)+'</span>':'')+'</span><span class="st">'+(n.off?'выходной':'работаем')+'</span></button>';
+  });
+  return h;
+}
+function pplView(){
+  var s=staff(),inv=F['config/invite'];
+  var h='<div class="card"><div class="lbl">Код приглашения для регистрации</div><div style="font-size:22px;font-weight:700;margin-bottom:8px">'+(inv?esc(inv):'не задан')+'</div><button class="btn sm w" data-act="invite">'+(inv?'Изменить код':'Задать код')+'</button><div class="mut" style="margin-top:8px;font-size:13px">Без этого кода зарегистрироваться нельзя. Если сотрудник забыл пароль, удалите его здесь, и он зарегистрируется заново.</div></div>';
+  if(!s.length)return h+'<div class="mut">Пока никто не зарегистрирован</div>';
+  s.forEach(function(p){h+='<div class="prow"><div class="nm">'+esc(p.name)+'</div><button class="btn sm d" data-del="'+esc(p.id)+'">Удалить</button></div>';});
+  return h;
+}
+function viewAdmin(){
+  return '<h1 class="h">Админ</h1><div class="seg">'+[['tbl','Таблица'],['days','Дни'],['ppl','Люди']].map(function(x){return '<button data-asub="'+x[0]+'" class="'+(asub===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+(asub==='tbl'?tableView():asub==='days'?daysView():pplView());
+}
+function sheetHtml(){
+  if(!sheet)return '';
+  var c='',t=sheet.t;
+  if(t==='day'){
+    var d=parseKey(sheet.k),v=F['avail/'+sheet.k+'/'+me.id];
+    c='<h2 class="h">'+WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+'</h2><div class="sub">До какого времени можете работать?</div><button class="btn big '+(v==='end'?'k':'w')+'" data-time="end">До конца</button><div class="chips">'+TIMES.map(function(x){return '<button class="btn'+(v===x?' k':'')+'" data-time="'+x+'">до '+x+'</button>';}).join('')+'</div><div class="row" style="margin-top:10px"><input type="time" id="ct" class="inp" style="margin:0" value="'+(v&&v!=='end'?v:'02:00')+'"><button class="btn k" data-act="timeok">Другое время</button></div>'+(v?'<button class="btn d" style="width:100%;margin-bottom:8px" data-act="clearday">Не смогу в этот день</button>':'')+'<button class="btn" style="width:100%" data-act="close">Закрыть</button>';
+  }else if(t==='dayadm'){
+    var d2=parseKey(sheet.k),n=info(sheet.k);
+    c='<h2 class="h">'+WD[d2.getDay()]+', '+d2.getDate()+' '+MON[d2.getMonth()]+'</h2><div class="row" style="margin-top:10px"><button class="btn '+(n.off?'':'w')+'" data-act="dwork">Работаем</button><button class="btn '+(n.off?'w':'')+'" data-act="doff">Выходной</button></div><input id="tr" class="inp" maxlength="60" placeholder="Турнир в этот день (необязательно)" value="'+esc(n.tour)+'"><button class="btn w" style="width:100%;margin-top:12px" data-act="dsave">Сохранить</button><button class="btn" style="width:100%;margin-top:8px" data-act="close">Закрыть</button>';
+  }else if(t==='adm'){
+    c='<h2 class="h">Администратор</h2><input id="ae" class="inp" type="email" autocomplete="username" placeholder="Email администратора" value="'+esc(cfg&&cfg.admin||'')+'"><input id="ap" class="inp" type="password" autocomplete="current-password" placeholder="Пароль">'+(sheet.err?'<div class="err">'+esc(sheet.err)+'</div>':'')+'<div class="row" style="margin-top:12px"><button class="btn w" data-act="admok">'+(wait?'Подождите\u2026':'Войти')+'</button><button class="btn" data-act="close">Отмена</button></div>';
+  }else if(t==='invite'){
+    c='<h2 class="h">Код приглашения</h2><div class="sub">Не короче 6 символов. Передайте его сотрудникам, которым разрешаете регистрироваться.</div><input id="iv" class="inp" maxlength="30" value="'+esc(F['config/invite']||'')+'"><div class="row" style="margin-top:12px"><button class="btn w" data-act="invok">Сохранить</button><button class="btn" data-act="close">Отмена</button></div>';
+  }else if(t==='confirm'){
+    c='<h2 class="h">Очистить все отметки?</h2><div class="sub">Все ваши отмеченные дни будут сняты.</div><div class="row"><button class="btn w" data-act="clearok">Да, очистить</button><button class="btn" data-act="close">Отмена</button></div>';
+  }else if(t==='del'){
+    c='<h2 class="h">Удалить '+esc(nameOf(sheet.id))+'?</h2><div class="sub">Будут удалены сотрудник, его записи на дни и смены. Доступ к приложению он потеряет.</div><div class="row"><button class="btn w" data-act="delok">Да, удалить</button><button class="btn" data-act="close">Отмена</button></div>';
+  }else if(t==='cfg'){
+    c='<h2 class="h">Настройки</h2><div class="sub">Адрес базы и ключ Firebase должны быть одинаковыми у всех.</div><input id="cu" class="inp" placeholder="https://xxx-default-rtdb.firebaseio.com" value="'+esc(cfg&&cfg.url||'')+'"><input id="ck" class="inp" placeholder="Web API Key" value="'+esc(cfg&&cfg.key||'')+'"><div class="row" style="margin-top:12px"><button class="btn w" data-act="cfgsave">Подключить</button></div>'+(me?'<button class="btn d" style="width:100%;margin-bottom:8px" data-act="logout">Выйти ('+esc(me.name)+')</button>':'')+(ready()?'<button class="btn" style="width:100%" data-act="close">Закрыть</button>':'');
+  }
+  return '<div class="ov" data-act="ovclose"><div class="sheet">'+c+'</div></div>';
+}
+function render(){
+  var h=header();
+  if(!ready()){h+='<h1 class="h">Настройка</h1><div class="sub">Подключите базу Firebase в настройках.</div>';}
+  else if(!me)h+=viewLogin();
+  else{
+    if(admin&&tab==='my')tab='adm';
+    if(!admin&&tab==='adm')tab='my';
+    h+=(tab==='my'?viewMy():tab==='all'?viewAll():viewAdmin())+'<nav class="tabs">'+(admin?'':'<button data-tab="my" class="'+(tab==='my'?'on':'')+'">Мои дни</button>')+'<button data-tab="all" class="'+(tab==='all'?'on':'')+'">Расписание</button>'+(admin?'<button data-tab="adm" class="'+(tab==='adm'?'on':'')+'">Админ</button>':'')+'</nav>';
+  }
+  h+=sheetHtml();
+  $('app').innerHTML=h;
+  var f=$('ap')||$('iv')||$('tr');if(f&&sheet)f.focus();
+}
+function draw(){var a=document.activeElement;if(a&&a.tagName==='INPUT')return;render();}
+
+/* actions */
+function enter(name,isAdmin){me={id:auth.uid,name:name,admin:!!isAdmin};admin=!!isAdmin;auth.name=isAdmin?null:name;auth.admin=!!isAdmin;sj('sched-auth',auth);tab=isAdmin?'adm':'my';lerr='';pickId=null;sheet=null;wait=false;render();connect();pull();}
+function err(m){lerr=m;wait=false;render();}
+function act(k,t,a){
+  var v;
+  if(k==='ovclose'){if(t===a){sheet=null;render();}return;}
+  if(k==='close'){sheet=null;render();return;}
+  if(k==='settings'){sheet={t:'cfg'};render();return;}
+  if(k==='lmlogin'){lm='login';lerr='';render();return;}
+  if(k==='lmreg'){lm='reg';lerr='';render();return;}
+  if(k==='admlogin'){sheet={t:'adm'};render();return;}
+  if(k==='cfgsave'){
+    var u=$('cu').value.trim().replace(/\.json$/,'').replace(/\/+$/,''),ky=$('ck').value.trim();
+    if(!/^https:\/\//.test(u)||!ky)return;
+    cfg={url:u,key:ky,admin:ADMIN_EMAIL};sj('sched-cfg',cfg);sheet=null;render();pull();return;
+  }
+  if(k==='logout'){logout('');return;}
+  if(k==='register'){
+    if(wait)return;
+    var n=$('nm').value.trim().slice(0,30),p1=$('p1').value,p2=$('p2').value,code=$('ic').value.trim();
+    if(!n)return err('Введите имя');
+    if(p1.length<6)return err('Пароль — минимум 6 символов');
+    if(p1!==p2)return err('Пароли не совпадают');
+    if(!code)return err('Введите код приглашения');
+    if(staff().some(function(s){return idOf(s.name)===idOf(n);}))return err('Такое имя уже есть. Добавьте инициал или фамилию.');
+    wait=true;render();
+    var email='u'+rnd(14)+'@checkcheck.app';
+    authCall('signUp',email,p1).then(function(){
+      return dbf('PUT','reg/'+auth.uid,code).then(function(r){if(!r.ok)throw new Error('BADCODE');});
+    }).then(function(){
+      return dbf('PUT','staffpub/'+auth.uid,{n:n,e:email}).then(function(r){if(!r.ok)throw new Error('ERR');});
+    }).then(function(){F['staff/'+auth.uid]=n;F['mail/'+auth.uid]=email;enter(n,false);}).catch(function(e){auth=null;tok=null;sj('sched-auth',null);err(msg(e));});
+    return;
+  }
+  if(k==='login'){
+    if(wait)return;
+    if(!pickId)return err('Выберите себя в списке');
+    var pw=$('pw').value,em=F['mail/'+pickId],pid=pickId;
+    if(!pw)return err('Введите пароль');
+    wait=true;render();
+    authCall('signInWithPassword',em,pw).then(function(){
+      if(auth.uid!==pid)throw new Error('ERR');
+      enter(nameOf(pid),false);
+    }).catch(function(e){auth=null;tok=null;sj('sched-auth',null);err(msg(e));});
+    return;
+  }
+  if(k==='admok'){
+    if(wait)return;
+    var ae=$('ae').value.trim(),ap=$('ap').value;if(!ae||!ap)return;
+    wait=true;render();
+    authCall('signInWithPassword',ae,ap).then(function(j){
+      if((j.email||'').toLowerCase()!==String(cfg.admin||ADMIN_EMAIL).toLowerCase())throw new Error('NOTADMIN');
+      enter('Администратор',true);
+    }).catch(function(e){auth=null;tok=null;sj('sched-auth',null);wait=false;sheet={t:'adm',err:msg(e)};render();});
+    return;
+  }
+  if(!me)return;
+  if(k==='dwork'||k==='doff'){if(!admin)return;var tv=$('tr');if(tv)setVal('days/'+sheet.k+'/tour',tv.value.trim().slice(0,60)||null,true);sheet.off=(k==='doff');setVal('days/'+sheet.k+'/off',sheet.off?1:null,true);render();return;}
+  if(k==='dsave'){if(!admin)return;v=$('tr').value.trim().slice(0,60);setVal('days/'+sheet.k+'/tour',v||null,true);sheet=null;render();return;}
+  if(k==='invite'){if(!admin)return;sheet={t:'invite'};render();return;}
+  if(k==='invok'){if(!admin)return;v=$('iv').value.trim();if(v.length<6)return;setVal('config/invite',v,true);sheet=null;render();return;}
+  if(k==='delok'){
+    if(!admin)return;
+    var did=sheet.id;
+    Object.keys(F).forEach(function(x){if((x.indexOf('avail/')===0||x.indexOf('assign/')===0)&&x.slice(-did.length-1)==='/'+did)setVal(x,null,true);});
+    setVal('staffpub/'+did,null,true);setVal('reg/'+did,null,true);delete F['staff/'+did];delete F['mail/'+did];
+    sheet=null;render();return;
+  }
+  if(admin)return;
+  if(k==='allend'){days().forEach(function(d){var kk=key(d);if(!info(kk).off)setVal('avail/'+kk+'/'+me.id,'end',true);});render();return;}
+  if(k==='clearall'){sheet={t:'confirm'};render();return;}
+  if(k==='clearok'){days().forEach(function(d){setVal('avail/'+key(d)+'/'+me.id,null,true);});sheet=null;render();return;}
+  if(k==='timeok'){v=$('ct').value;if(!/^\d\d:\d\d$/.test(v))return;setVal('avail/'+sheet.k+'/'+me.id,v,true);sheet=null;render();return;}
+  if(k==='clearday'){setVal('avail/'+sheet.k+'/'+me.id,null,true);sheet=null;render();return;}
+}
+$('app').addEventListener('click',function(e){
+  var t=e.target,a;
+  if((a=t.closest('[data-tab]'))){tab=a.dataset.tab;render();window.scrollTo(0,0);return;}
+  if((a=t.closest('[data-asub]'))){asub=a.dataset.asub;render();return;}
+  if((a=t.closest('[data-pick]'))){pickId=a.dataset.pick;lerr='';render();return;}
+  if((a=t.closest('[data-day]'))&&me&&!admin){sheet={t:'day',k:a.dataset.day};render();return;}
+  if((a=t.closest('[data-dayadm]'))&&admin){sheet={t:'dayadm',k:a.dataset.dayadm,off:info(a.dataset.dayadm).off};render();return;}
+  if((a=t.closest('[data-time]'))&&sheet&&sheet.t==='day'&&me&&!admin){setVal('avail/'+sheet.k+'/'+me.id,a.dataset.time,true);sheet=null;render();return;}
+  if((a=t.closest('[data-assign]'))){if(!admin)return;var p=a.dataset.assign.split('|'),path='assign/'+p[0]+'/'+p[1];setVal(path,F[path]?null:1);return;}
+  if((a=t.closest('[data-del]'))&&admin){sheet={t:'del',id:a.dataset.del};render();return;}
+  if((a=t.closest('[data-act]')))act(a.dataset.act,t,a);
+});
+
+if(!ready())sheet={t:'cfg'};
+render();
+if(ready()){connect();pull();}
+setInterval(pull,15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});
+})();
+</script>
+</body>
+</html>
